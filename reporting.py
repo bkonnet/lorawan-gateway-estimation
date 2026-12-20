@@ -322,3 +322,128 @@ def build_pdf_report(snapshot: dict) -> bytes:
     )
     doc.build(story, onFirstPage=_page_footer, onLaterPages=_page_footer)
     return buffer.getvalue()
+
+
+def build_docx_report(snapshot: dict) -> bytes:
+    """Create an editable Word report with the same data and figures as the PDF."""
+    try:
+        from docx import Document
+        from docx.enum.section import WD_ORIENT
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+        from docx.shared import Inches, Pt
+    except ImportError as exc:
+        raise RuntimeError("Falta python-docx. Instale las dependencias de requirements.txt.") from exc
+
+    document = Document()
+    section = document.sections[0]
+    section.orientation = WD_ORIENT.LANDSCAPE
+    section.page_width, section.page_height = section.page_height, section.page_width
+    section.top_margin = Inches(0.55)
+    section.bottom_margin = Inches(0.55)
+    section.left_margin = Inches(0.6)
+    section.right_margin = Inches(0.6)
+    normal = document.styles["Normal"]
+    normal.font.name = "Arial"
+    normal.font.size = Pt(9)
+
+    footer = section.footer.paragraphs[0]
+    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    footer.add_run("Estimador LoRaWAN EU863-870 · Informe de dimensionamiento")
+
+    def add_table(headers, rows):
+        table = document.add_table(rows=1, cols=len(headers))
+        table.style = "Table Grid"
+        for cell, value in zip(table.rows[0].cells, headers):
+            cell.text = "" if value is None else str(value)
+            for run in cell.paragraphs[0].runs:
+                run.bold = True
+        for row in rows:
+            cells = table.add_row().cells
+            for cell, value in zip(cells, row):
+                cell.text = "" if value is None else str(value)
+        document.add_paragraph().paragraph_format.space_after = Pt(1)
+        return table
+
+    def add_figure(encoded, caption, width=9.3):
+        if not encoded:
+            return
+        try:
+            image_bytes = base64.b64decode(encoded, validate=True)
+        except (ValueError, TypeError):
+            return
+        document.add_picture(BytesIO(image_bytes), width=Inches(width))
+        document.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        paragraph = document.add_paragraph(caption)
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+    summary = snapshot.get("summary", {})
+    parameters = snapshot.get("parameters", {})
+    coverage = snapshot.get("coverage") or {}
+    figures = snapshot.get("figures") or {}
+    name = snapshot.get("name", "Estimación LoRaWAN")
+
+    document.add_heading(name, level=0)
+    document.add_paragraph(
+        f"Informe generado {datetime.now().astimezone().strftime('%Y-%m-%d %H:%M %Z')} | "
+        f"Escenario guardado {snapshot.get('saved_at', 'sin fecha')}"
+    )
+    document.add_heading("Resumen ejecutivo", level=1)
+    add_table(
+        ["Indicador", "Resultado"],
+        [
+            ("Gateways finales recomendados", summary.get("gateways_finales")),
+            ("Gateways por capacidad", summary.get("gateways_por_capacidad")),
+            ("Gateways por cobertura", summary.get("gateways_por_cobertura", "Sin polígono")),
+            ("Condición dominante", summary.get("condicion_dominante")),
+            ("Gateways por uplink", summary.get("gateways_por_uplink")),
+            ("Gateways por ACK airtime", summary.get("gateways_por_airtime_ack")),
+            ("Gateways por bloqueo RX", summary.get("gateways_por_blocking")),
+            ("Airtime DL disponible", f"{summary.get('airtime_dl_disponible_s_hora', '')} s/h"),
+        ],
+    )
+
+    if parameters:
+        document.add_heading("Parámetros del escenario", level=1)
+        add_table(["Parámetro", "Valor"], list(parameters.items()))
+    if coverage:
+        document.add_heading("Cobertura geográfica", level=1)
+        add_table(["Parámetro", "Valor"], list(coverage.items()))
+
+    add_figure(
+        figures.get("coverage_map_png_base64"),
+        "Ubicaciones propuestas, orientación de antenas, huellas HPBW y verificación espacial de la redundancia.",
+    )
+    add_figure(
+        figures.get("capacity_charts_png_base64"),
+        "Carga uplink, tiempo de aire de ACK en RX1/RX2 y consumo de airtime downlink por spreading factor.",
+    )
+
+    warnings = snapshot.get("warnings") or []
+    if warnings:
+        document.add_heading("Advertencias y supuestos", level=1)
+        for warning in warnings:
+            document.add_paragraph(str(warning), style="List Bullet")
+
+    details = snapshot.get("details") or []
+    if details:
+        document.add_heading("Detalle de capacidad por spreading factor", level=1)
+        keys = ["SF UL", "Nodos", "Uplinks/hora", "Payload UL bytes", "ToA UL (ms)", "Carga uplink", "ToA ACK pond. (s)", "Airtime ACK s/h"]
+        add_table(keys, [[row.get(key, "") for key in keys] for row in details])
+
+    sites = snapshot.get("sites") or []
+    if sites:
+        document.add_heading("Ubicaciones preliminares de gateways", level=1)
+        keys = ["gateway", "longitude", "latitude", "antena", "ganancia_dbi", "azimuth_deg", "downtilt_deg"]
+        headers = ["Gateway", "Longitud", "Latitud", "Antena", "Ganancia dBi", "Azimut", "Downtilt"]
+        add_table(headers, [[row.get(key, "") for key in keys] for row in sites])
+
+    document.add_heading("Alcance del resultado", level=1)
+    document.add_paragraph(
+        "Esta es una estimación de ingeniería basada en capacidad, link budget y geometría. "
+        "En terminales de contenedores, confirme el diseño mediante site survey y mediciones "
+        "RSSI/SNR antes de fijar ubicaciones definitivas."
+    )
+
+    buffer = BytesIO()
+    document.save(buffer)
+    return buffer.getvalue()
