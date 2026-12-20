@@ -567,7 +567,6 @@ def app_streamlit():
             preset_factor_seguridad = 1.4
             st.info(
                 "Perfil Terminal Contenedores aplicado. Este preset tambi�n aplica con ADR OFF: no cambia el DR/SF fijo, solo ajusta eficiencia uplink, RX2 fallback, retransmisiones ACK, bloqueo RX y margen operacional.",
-                icon="???",
             )
         else:
             preset_eficiencia_aloha = 0.15
@@ -710,7 +709,7 @@ def app_streamlit():
     )
 
     if not adr_enabled:
-        st.info("ADR OFF: selecciona el DR/SF fijo configurado en los equipos. El perfil operativo, si est� activo, s� ajusta canal/ACK/seguridad, pero no cambia el DR/SF.", icon="??")
+        st.info("ADR OFF: selecciona el DR/SF fijo configurado en los equipos. El perfil operativo, si est� activo, s� ajusta canal/ACK/seguridad, pero no cambia el DR/SF.")
         dr_map = eu863_dr_to_sf()
         dr_fijo = st.selectbox(
             "DR/SF fijo de los equipos",
@@ -723,7 +722,7 @@ def app_streamlit():
         st.write(f"Distribuci�n usada: **100% de los nodos en {sf_fijo}**")
         st.dataframe(pd.DataFrame([{"SF": sf, "Distribuci�n": distribucion[sf]} for sf in SF_ORDER]), use_container_width=True, hide_index=True)
     else:
-        st.info("ADR ON: se puede usar un perfil de distribuci�n SF o editarlo manualmente.", icon="??")
+        st.info("ADR ON: se puede usar un perfil de distribuci�n SF o editarlo manualmente.")
         perfiles = perfiles_adr()
         perfil_nombre = st.selectbox(
             "Perfil ADR", list(perfiles.keys()), key="input_adr_profile"
@@ -780,7 +779,6 @@ def app_streamlit():
             "La planificaci�n propone sitios dentro del pol�gono y valida el link budget "
             "punto por punto, incluyendo patr�n de antena, sensibilidad, margen y obst�culos. "
             "En contenedores debe calibrarse posteriormente con mediciones RSSI/SNR.",
-            icon="???",
         )
         def polygon_upload_changed():
             st.session_state["_prefer_restored_polygon"] = False
