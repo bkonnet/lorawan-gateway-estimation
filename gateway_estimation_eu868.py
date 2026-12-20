@@ -879,10 +879,15 @@ def app_streamlit():
             for key, value in antenna_state.items():
                 st.session_state[key] = value
 
+        antenna_options = list(ANTENNA_PRESETS.keys())
+        default_antenna_index = next(
+            (i for i, name in enumerate(antenna_options) if name.startswith("Sectorial 60")),
+            0,
+        )
         antenna_name = st.selectbox(
             "Tipo de antena por gateway",
-            list(ANTENNA_PRESETS.keys()),
-            index=list(ANTENNA_PRESETS.keys()).index("Sectorial 60� � 35�"),
+            antenna_options,
+            index=default_antenna_index,
             key="input_antenna",
             on_change=antenna_preset_changed,
             help="El modelo considera una antena y un azimut por gateway.",
