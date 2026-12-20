@@ -22,6 +22,7 @@ from coverage_model import (
     ray_length_within_geometry,
 )
 from reporting import (
+    build_docx_report,
     build_pdf_report,
     load_scenarios_json,
     safe_filename,
@@ -2350,7 +2351,7 @@ Interferencia RF uplink.
             "controles y se recalcula. Descarga la cartera JSON para conservarlos y volver a "
             "importarlos posteriormente."
         )
-        save_col, pdf_col = st.columns([2, 1])
+        save_col, pdf_col, docx_col = st.columns([2, 1, 1])
         with save_col:
             scenario_name = st.text_input(
                 "Nombre de esta estimación",
@@ -2375,6 +2376,14 @@ Interferencia RF uplink.
                 build_pdf_report(report_snapshot),
                 f"{safe_filename(current_report_name)}.pdf",
                 "application/pdf",
+                use_container_width=True,
+            )
+        with docx_col:
+            st.download_button(
+                "Descargar Word actual",
+                build_docx_report(report_snapshot),
+                f"{safe_filename(current_report_name)}.docx",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 use_container_width=True,
             )
 
@@ -2449,7 +2458,7 @@ Interferencia RF uplink.
                 hide_index=True,
                 use_container_width=True,
             )
-            load_col, saved_pdf_col, portfolio_col, delete_col = st.columns(4)
+            load_col, saved_pdf_col, saved_docx_col, portfolio_col, delete_col = st.columns(5)
             with load_col:
                 st.button(
                     "Cargar seleccionada",
@@ -2466,6 +2475,14 @@ Interferencia RF uplink.
                     build_pdf_report(selected_snapshot),
                     f"{safe_filename(selected_name)}.pdf",
                     "application/pdf",
+                    use_container_width=True,
+                )
+            with saved_docx_col:
+                st.download_button(
+                    "Descargar Word guardado",
+                    build_docx_report(selected_snapshot),
+                    f"{safe_filename(selected_name)}.docx",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     use_container_width=True,
                 )
             with portfolio_col:
