@@ -2174,7 +2174,7 @@ Interferencia RF uplink.
         if plt is not None:
             df_plot = df[df["SF UL"].str.startswith("SF")].copy()
             fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-        fig.suptitle("EU863-870 - An�lisis por Spreading Factor", fontsize=13)
+            fig.suptitle("EU863-870 - An�lisis por Spreading Factor", fontsize=13)
 
             axes[0].bar(df_plot["SF UL"], df_plot["Carga uplink"])
             axes[0].set_title("Carga uplink")
