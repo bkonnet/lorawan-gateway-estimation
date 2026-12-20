@@ -73,15 +73,15 @@ Dependencias:
 Modelo EU863-870 (RP002-1.0.5 / ETSI):
 - Canales obligatorios 868.1, 868.3 y 868.5 MHz, DR0-DR5, 125 kHz.
 - RX1 usa el canal/DR uplink (RX1DROffset=0); RX2: 869.525 MHz, DR0.
-- EIRP por defecto LoRaWAN: +16 dBm; l�mites locales/subbanda prevalecen.
+- EIRP por defecto LoRaWAN: +16 dBm; límites locales/subbanda prevalecen.
 - Ciclo de trabajo modelado por separado en uplink, RX1 y RX2.
 
 Modos de SF:
 1. ADR OFF:
-   Los equipos usan DR/SF fijo. La distribuci�n SF queda 100% en el DR/SF seleccionado.
+   Los equipos usan DR/SF fijo. La distribución SF queda 100% en el DR/SF seleccionado.
 
 2. ADR ON:
-   Se habilitan perfiles de distribuci�n SF, porque ADR puede mover nodos a SF m�s bajos.
+   Se habilitan perfiles de distribución SF, porque ADR puede mover nodos a SF más bajos.
 """
 
 SF_ORDER = ["SF7", "SF8", "SF9", "SF10", "SF11", "SF12"]
@@ -211,10 +211,10 @@ def restorable_input_state(snapshot: dict) -> dict:
     legacy_mapping = {
         "Nodos totales": "input_nodes",
         "Mensajes por nodo por hora": "input_messages_hour",
-        "Payload aplicaci�n uplink (bytes)": "input_payload_ul",
+        "Payload aplicación uplink (bytes)": "input_payload_ul",
         "Canales uplink por gateway": "input_uplink_channels",
         "Eficiencia ALOHA uplink": "input_aloha_efficiency",
-        "Payload aplicaci�n ACK (bytes)": "input_ack_payload",
+        "Payload aplicación ACK (bytes)": "input_ack_payload",
         "Factor retransmisiones": "input_retransmission_factor",
         "Factor de seguridad": "input_safety_factor",
     }
@@ -260,7 +260,7 @@ def environment_preset_input_state(environment_name: str) -> dict:
 
 
 def calcular_toa(sf: int, payload_bytes: int, bw: int = 125_000) -> float:
-    """Calcula Time on Air aproximado para LoRa, CR=4/5, header expl�cito, CRC on, pre�mbulo 8."""
+    """Calcula Time on Air aproximado para LoRa, CR=4/5, header explícito, CRC on, preámbulo 8."""
     cr = 1
     ih = 0
     crc = 1
@@ -298,11 +298,11 @@ def validar_distribucion(distribucion_sf: dict) -> None:
     if recibidos != esperados:
         faltan = esperados - recibidos
         sobran = recibidos - esperados
-        raise ValueError(f"La distribuci�n debe contener exactamente SF7 a SF12. Faltan: {faltan}; sobran: {sobran}")
+        raise ValueError(f"La distribución debe contener exactamente SF7 a SF12. Faltan: {faltan}; sobran: {sobran}")
 
     suma = sum(distribucion_sf.values())
     if not math.isclose(suma, 1.0, abs_tol=1e-6):
-        raise ValueError(f"La suma de la distribuci�n SF debe ser 1.0. Suma actual: {suma:.4f}")
+        raise ValueError(f"La suma de la distribución SF debe ser 1.0. Suma actual: {suma:.4f}")
 
 
 def normalizar_distribucion(valores: dict) -> dict:
@@ -345,7 +345,7 @@ def perfiles_adr() -> dict:
             "SF11": 0.04,
             "SF12": 0.01,
         },
-        "ADR cobertura dif�cil / indoor": {
+        "ADR cobertura difícil / indoor": {
             "SF7": 0.05,
             "SF8": 0.10,
             "SF9": 0.20,
@@ -398,16 +398,16 @@ def estimar_gateways(
         max_app_bytes = EU863_MAX_APP_BYTES_REPEATER_COMPATIBLE[sf_label] - fopts_uplink_bytes
         if payload_uplink_bytes > max_app_bytes and nodos_sf > 0:
             advertencias.append(
-                f"? Payload sobre m�ximo compatible con repetidores en {sf_label}: "
-                f"{payload_uplink_bytes} bytes de aplicaci�n; m�ximo estimado {max(0, max_app_bytes)} "
-                "bytes despu�s de FOpts."
+                f"⚠ Payload sobre máximo compatible con repetidores en {sf_label}: "
+                f"{payload_uplink_bytes} bytes de aplicación; máximo estimado {max(0, max_app_bytes)} "
+                "bytes después de FOpts."
             )
         toa_uplink = calcular_toa(sf_ul, payload_ul_fisico, bw=125_000)
         toa_ul_ms = toa_uplink * 1000
         airtime_ul_per_node_s_h = mensajes_por_nodo_por_hora * multiplicador_uplink * toa_uplink
         if airtime_ul_per_node_s_h > 3600 * EU863_RX1_DUTY_CYCLE and nodos_sf > 0:
             advertencias.append(
-                f"? Ciclo de trabajo uplink: SF{sf_ul}, {airtime_ul_per_node_s_h:.1f} s/h por nodo "
+                f"⚠ Ciclo de trabajo uplink: SF{sf_ul}, {airtime_ul_per_node_s_h:.1f} s/h por nodo "
                 f"> {3600 * EU863_RX1_DUTY_CYCLE:.0f} s/h (1% en 868.0-868.6 MHz)."
             )
 
@@ -435,12 +435,12 @@ def estimar_gateways(
         filas.append(
             {
                 "SF UL": sf_label,
-                "Distribuci�n": round(proporcion, 3),
+                "Distribución": round(proporcion, 3),
                 "Nodos": nodos_sf,
                 "Uplinks base/hora": round(mensajes_base_hora_sf, 1),
                 "Uplinks aire/hora": round(mensajes_hora_sf, 1),
                 "Payload app UL": payload_uplink_bytes,
-                "Payload f�sico UL": payload_ul_fisico,
+                "Payload físico UL": payload_ul_fisico,
                 "ToA UL (s)": toa_uplink,
                 "ToA UL (ms)": round(toa_ul_ms, 0),
                 "Dwell OK UL": (
@@ -470,8 +470,8 @@ def estimar_gateways(
     )
     if gateways_por_regulacion_downlink > 1:
         advertencias.append(
-            "? El downlink estimado excede el ciclo de trabajo por gateway en RX1 (1%) "
-            "y/o RX2 (10%); aumente gateways o reduzca ACK/tr�fico."
+            "⚠ El downlink estimado excede el ciclo de trabajo por gateway en RX1 (1%) "
+            "y/o RX2 (10%); aumente gateways o reduzca ACK/tráfico."
         )
 
     cuello_botella = "ACK/downlink" if gateways_por_ack > gateways_por_uplink else "uplink"
@@ -482,7 +482,7 @@ def estimar_gateways(
     filas.append(
         {
             "SF UL": "TOTAL",
-            "Distribuci�n": round(sum(distribucion_sf.values()), 3),
+            "Distribución": round(sum(distribucion_sf.values()), 3),
             "Nodos": nodos_totales,
             "Uplinks base/hora": round(nodos_totales * mensajes_por_nodo_por_hora, 1),
             "Uplinks aire/hora": round(
@@ -492,7 +492,7 @@ def estimar_gateways(
                 1,
             ),
             "Payload app UL": payload_uplink_bytes,
-            "Payload f�sico UL": payload_fisico_uplink(payload_uplink_bytes, fopts_uplink_bytes),
+            "Payload físico UL": payload_fisico_uplink(payload_uplink_bytes, fopts_uplink_bytes),
             "ToA UL (s)": None,
             "ToA UL (ms)": None,
             "Dwell OK UL": "",
@@ -544,7 +544,7 @@ def app_streamlit():
     if loaded_notice:
         st.success(loaded_notice)
     st.caption(
-        "RP002-1.0.5 � canales obligatorios EU863-870 � RX1/RX2 � l�mites de ciclo de trabajo"
+        "RP002-1.0.5 · canales obligatorios EU863-870 · RX1/RX2 · límites de ciclo de trabajo"
     )
 
     with st.sidebar:
@@ -554,7 +554,7 @@ def app_streamlit():
             options=["Personalizado", "Terminal Contenedores"],
             index=0,
             key="input_profile",
-            help="Terminal Contenedores aplica tanto con ADR OFF como con ADR ON. Ajusta canal/ACK/seguridad para patios con contenedores met�licos, multipath y p�rdidas intermitentes. En ADR OFF no cambia el DR/SF fijo seleccionado.",
+            help="Terminal Contenedores aplica tanto con ADR OFF como con ADR ON. Ajusta canal/ACK/seguridad para patios con contenedores metálicos, multipath y pérdidas intermitentes. En ADR OFF no cambia el DR/SF fijo seleccionado.",
         )
 
         if perfil_operativo == "Terminal Contenedores":
@@ -566,7 +566,7 @@ def app_streamlit():
             preset_max_blocking_rx = 0.06
             preset_factor_seguridad = 1.4
             st.info(
-                "Perfil Terminal Contenedores aplicado. Este preset tambi�n aplica con ADR OFF: no cambia el DR/SF fijo, solo ajusta eficiencia uplink, RX2 fallback, retransmisiones ACK, bloqueo RX y margen operacional.",
+                "Perfil Terminal Contenedores aplicado. Este preset también aplica con ADR OFF: no cambia el DR/SF fijo, solo ajusta eficiencia uplink, RX2 fallback, retransmisiones ACK, bloqueo RX y margen operacional.",
             )
         else:
             preset_eficiencia_aloha = 0.15
@@ -577,7 +577,7 @@ def app_streamlit():
             preset_max_blocking_rx = 0.10
             preset_factor_seguridad = 1.2
 
-        st.header("Tr�fico uplink")
+        st.header("Tráfico uplink")
         nodos = st.number_input(
             "Nodos totales",
             min_value=1,
@@ -592,15 +592,15 @@ def app_streamlit():
             value=1.0,
             step=0.25,
             key="input_messages_hour",
-            help="Frecuencia de transmisi�n de cada nodo. Subir este valor incrementa linealmente uplinks, ACK y airtime total.",
+            help="Frecuencia de transmisión de cada nodo. Subir este valor incrementa linealmente uplinks, ACK y airtime total.",
         )
         payload_ul = st.slider(
-            "Payload de aplicaci�n uplink (bytes)",
+            "Payload de aplicación uplink (bytes)",
             min_value=1,
             max_value=250,
             value=10,
             key="input_payload_ul",
-            help="Solo FRMPayload. El estimador a�ade autom�ticamente los 13 bytes m�nimos de LoRaWAN.",
+            help="Solo FRMPayload. El estimador añade automáticamente los 13 bytes mínimos de LoRaWAN.",
         )
         canales_ul = st.number_input(
             "Canales uplink por gateway",
@@ -609,7 +609,7 @@ def app_streamlit():
             value=3,
             step=1,
             key="input_uplink_channels",
-            help="Cantidad de canales uplink de 125 kHz disponibles por gateway. M�s canales aumentan capacidad uplink.",
+            help="Cantidad de canales uplink de 125 kHz disponibles por gateway. Más canales aumentan capacidad uplink.",
         )
         eficiencia_aloha = st.slider(
             "Eficiencia ALOHA uplink",
@@ -618,12 +618,12 @@ def app_streamlit():
             value=preset_eficiencia_aloha,
             step=0.01,
             key="input_aloha_efficiency",
-            help="Representa eficiencia real del acceso uplink tipo ALOHA: colisiones, p�rdidas y reutilizaci�n imperfecta del canal. Subirlo aumenta capacidad estimada; bajarlo vuelve el modelo m�s conservador.",
+            help="Representa eficiencia real del acceso uplink tipo ALOHA: colisiones, pérdidas y reutilización imperfecta del canal. Subirlo aumenta capacidad estimada; bajarlo vuelve el modelo más conservador.",
         )
 
         st.header("ACK / downlink EU863-870")
         confirmed_ratio = st.slider(
-            "Fracci�n de uplinks confirmados",
+            "Fracción de uplinks confirmados",
             0.0,
             1.0,
             preset_confirmed_ratio,
@@ -632,39 +632,39 @@ def app_streamlit():
             help="Porcentaje de uplinks que requieren ACK. 1.0 = todos los mensajes requieren ACK. A mayor valor, mayor carga downlink y bloqueo half-duplex.",
         )
         ack_payload = st.slider(
-            "Payload de aplicaci�n en ACK/downlink (bytes)",
+            "Payload de aplicación en ACK/downlink (bytes)",
             min_value=0,
             max_value=20,
             value=0,
             key="input_ack_payload",
-            help="Un ACK vac�o usa 0 aqu�. El estimador a�ade autom�ticamente el paquete LoRaWAN m�nimo de 12 bytes.",
+            help="Un ACK vacío usa 0 aquí. El estimador añade automáticamente el paquete LoRaWAN mínimo de 12 bytes.",
         )
         rx2_fallback = st.slider(
-            "Fracci�n de ACK que caen en RX2",
+            "Fracción de ACK que caen en RX2",
             0.0,
             0.50,
             preset_rx2_fallback,
             0.05,
             key="input_rx2_ratio",
-            help="Porcentaje de ACK que no logran RX1 y terminan transmiti�ndose en RX2. Subir este valor aumenta significativamente el airtime downlink.",
+            help="Porcentaje de ACK que no logran RX1 y terminan transmitiéndose en RX2. Subir este valor aumenta significativamente el airtime downlink.",
         )
         eficiencia_ack = st.slider(
-            "Uso m�ximo de airtime downlink ACK por gateway",
+            "Uso máximo de airtime downlink ACK por gateway",
             0.01,
             0.50,
             preset_eficiencia_ack,
             0.01,
             key="input_ack_efficiency",
-            help="Fracci�n m�xima del tiempo que un gateway puede usar transmitiendo ACK. Valores bajos vuelven el modelo m�s conservador.",
+            help="Fracción máxima del tiempo que un gateway puede usar transmitiendo ACK. Valores bajos vuelven el modelo más conservador.",
         )
         max_blocking_rx = st.slider(
-            "M�ximo bloqueo RX tolerable por ACK",
+            "Máximo bloqueo RX tolerable por ACK",
             0.01,
             0.50,
             preset_max_blocking_rx,
             0.01,
             key="input_max_blocking",
-            help="Fracci�n m�xima del tiempo que el gateway puede permanecer transmitiendo ACK y no recibiendo uplinks. Bajarlo exige m�s gateways.",
+            help="Fracción máxima del tiempo que el gateway puede permanecer transmitiendo ACK y no recibiendo uplinks. Bajarlo exige más gateways.",
         )
         retransmission_factor = st.slider(
             "Factor de retransmisiones por ACK perdido",
@@ -673,7 +673,7 @@ def app_streamlit():
             preset_retransmission_factor,
             0.5,
             key="input_retransmission_factor",
-            help="Representa retransmisiones causadas por p�rdida de uplinks o ACK. 1.0 = sin retransmisiones. Valores altos incrementan mucho la carga total.",
+            help="Representa retransmisiones causadas por pérdida de uplinks o ACK. 1.0 = sin retransmisiones. Valores altos incrementan mucho la carga total.",
         )
 
         with st.expander("Opciones LoRaWAN avanzadas"):
@@ -700,16 +700,16 @@ def app_streamlit():
             help="Margen ingenieril para crecimiento futuro, variabilidad RF e incertidumbre operacional. No debe duplicar el efecto ACK.",
         )
 
-    st.subheader("ADR y configuraci�n DR/SF")
+    st.subheader("ADR y configuración DR/SF")
     adr_enabled = st.toggle(
         "ADR habilitado",
         value=False,
         key="input_adr_enabled",
-        help="ADR OFF: los sensores usan DR/SF fijo. ADR ON: se habilitan perfiles de distribuci�n SF.",
+        help="ADR OFF: los sensores usan DR/SF fijo. ADR ON: se habilitan perfiles de distribución SF.",
     )
 
     if not adr_enabled:
-        st.info("ADR OFF: selecciona el DR/SF fijo configurado en los equipos. El perfil operativo, si est� activo, s� ajusta canal/ACK/seguridad, pero no cambia el DR/SF.")
+        st.info("ADR OFF: selecciona el DR/SF fijo configurado en los equipos. El perfil operativo, si está activo, sí ajusta canal/ACK/seguridad, pero no cambia el DR/SF.")
         dr_map = eu863_dr_to_sf()
         dr_fijo = st.selectbox(
             "DR/SF fijo de los equipos",
@@ -719,16 +719,16 @@ def app_streamlit():
         )
         sf_fijo = dr_map[dr_fijo]
         distribucion = distribucion_por_dr_fijo(sf_fijo)
-        st.write(f"Distribuci�n usada: **100% de los nodos en {sf_fijo}**")
-        st.dataframe(pd.DataFrame([{"SF": sf, "Distribuci�n": distribucion[sf]} for sf in SF_ORDER]), use_container_width=True, hide_index=True)
+        st.write(f"Distribución usada: **100% de los nodos en {sf_fijo}**")
+        st.dataframe(pd.DataFrame([{"SF": sf, "Distribución": distribucion[sf]} for sf in SF_ORDER]), use_container_width=True, hide_index=True)
     else:
-        st.info("ADR ON: se puede usar un perfil de distribuci�n SF o editarlo manualmente.")
+        st.info("ADR ON: se puede usar un perfil de distribución SF o editarlo manualmente.")
         perfiles = perfiles_adr()
         perfil_nombre = st.selectbox(
             "Perfil ADR", list(perfiles.keys()), key="input_adr_profile"
         )
         editar = st.checkbox(
-            "Editar distribuci�n SF manualmente",
+            "Editar distribución SF manualmente",
             value=False,
             key="input_edit_sf",
         )
@@ -747,17 +747,17 @@ def app_streamlit():
                     key=f"input_sf_{sf}",
                 )
         suma_sf = sum(valores.values())
-        st.write(f"Suma actual distribuci�n SF: **{suma_sf:.3f}**")
+        st.write(f"Suma actual distribución SF: **{suma_sf:.3f}**")
         distribucion = normalizar_distribucion(valores) if not math.isclose(suma_sf, 1.0, abs_tol=1e-6) else valores
         if not math.isclose(suma_sf, 1.0, abs_tol=1e-6):
-            st.warning("La suma de SF no es 1.0. Se normalizar� autom�ticamente para el c�lculo.")
+            st.warning("La suma de SF no es 1.0. Se normalizará automáticamente para el cálculo.")
 
     traffic_distribution = dict(distribucion)
 
     st.divider()
-    st.subheader("Cobertura geogr�fica y redundancia")
+    st.subheader("Cobertura geográfica y redundancia")
     coverage_enabled = st.toggle(
-        "Incorporar pol�gono y cobertura RF",
+        "Incorporar polígono y cobertura RF",
         value=False,
         key="input_coverage_enabled",
         help="Combina la cantidad requerida por cobertura con el cuello de botella de capacidad.",
@@ -776,15 +776,15 @@ def app_streamlit():
 
     if coverage_enabled:
         st.info(
-            "La planificaci�n propone sitios dentro del pol�gono y valida el link budget "
-            "punto por punto, incluyendo patr�n de antena, sensibilidad, margen y obst�culos. "
+            "La planificación propone sitios dentro del polígono y valida el link budget "
+            "punto por punto, incluyendo patrón de antena, sensibilidad, margen y obstáculos. "
             "En contenedores debe calibrarse posteriormente con mediciones RSSI/SNR.",
         )
         def polygon_upload_changed():
             st.session_state["_prefer_restored_polygon"] = False
 
         geojson_file = st.file_uploader(
-            "Pol�gono del recinto (KMZ, KML o GeoJSON)",
+            "Polígono del recinto (KMZ, KML o GeoJSON)",
             type=["kmz", "kml", "geojson", "json"],
             key="polygon_upload",
             on_change=polygon_upload_changed,
@@ -797,7 +797,7 @@ def app_streamlit():
         if prefer_restored_polygon and active_polygon:
             polygon_name = active_polygon["name"]
             polygon_bytes = base64.b64decode(active_polygon["data_base64"])
-            st.info(f"Pol�gono restaurado: {polygon_name}")
+            st.info(f"Polígono restaurado: {polygon_name}")
         elif prefer_restored_polygon:
             polygon_name = None
             polygon_bytes = None
@@ -811,7 +811,7 @@ def app_streamlit():
         elif active_polygon:
             polygon_name = active_polygon["name"]
             polygon_bytes = base64.b64decode(active_polygon["data_base64"])
-            st.info(f"Pol�gono restaurado: {polygon_name}")
+            st.info(f"Polígono restaurado: {polygon_name}")
         else:
             polygon_name = None
             polygon_bytes = None
@@ -825,8 +825,8 @@ def app_streamlit():
             key="obstacle_upload",
             on_change=obstacle_upload_changed,
             help=(
-                "Cada pol�gono se interpreta como un obst�culo distinto. El enlace recibe "
-                "la p�rdida configurada por cada bloque que atraviesa."
+                "Cada polígono se interpreta como un obstáculo distinto. El enlace recibe "
+                "la pérdida configurada por cada bloque que atraviesa."
             ),
         )
         prefer_restored_obstacles = st.session_state.get(
@@ -836,7 +836,7 @@ def app_streamlit():
         if prefer_restored_obstacles and active_obstacles:
             obstacle_name = active_obstacles["name"]
             obstacle_bytes = base64.b64decode(active_obstacles["data_base64"])
-            st.info(f"Obst�culos restaurados: {obstacle_name}")
+            st.info(f"Obstáculos restaurados: {obstacle_name}")
         elif prefer_restored_obstacles:
             obstacle_name = None
             obstacle_bytes = None
@@ -850,7 +850,7 @@ def app_streamlit():
         elif active_obstacles:
             obstacle_name = active_obstacles["name"]
             obstacle_bytes = base64.b64decode(active_obstacles["data_base64"])
-            st.info(f"Obst�culos restaurados: {obstacle_name}")
+            st.info(f"Obstáculos restaurados: {obstacle_name}")
         def environment_preset_changed():
             environment_state = environment_preset_input_state(
                 st.session_state["input_environment"]
@@ -865,7 +865,7 @@ def app_streamlit():
             key="input_environment",
             on_change=environment_preset_changed,
             help=(
-                "Carga valores iniciales para exponente, p�rdida adicional y margen de "
+                "Carga valores iniciales para exponente, pérdida adicional y margen de "
                 "desvanecimiento. Es un punto de partida editable; no incorpora la "
                 "interferencia medida por el gateway."
             ),
@@ -897,20 +897,20 @@ def app_streamlit():
         cov1, cov2, cov3, cov4 = st.columns(4)
         with cov1:
             redundancy = st.number_input(
-                "Gateways m�nimos por punto",
+                "Gateways mínimos por punto",
                 min_value=1,
                 max_value=3,
                 value=2,
                 step=1,
                 key="input_redundancy",
-                help="2 exige que cada punto de evaluaci�n sea cubierto por dos gateways distintos.",
+                help="2 exige que cada punto de evaluación sea cubierto por dos gateways distintos.",
             )
             target_sf = st.selectbox(
-                "SF m�ximo de dise�o",
+                "SF máximo de diseño",
                 SF_ORDER,
                 index=3,
                 key="input_target_sf",
-        help="Perfil EU863-870; el l�mite de 400 ms de AU915 no aplica.",
+        help="Perfil EU863-870; el límite de 400 ms de AU915 no aplica.",
             )
         with cov2:
             tx_eirp = st.number_input(
@@ -920,67 +920,67 @@ def app_streamlit():
                 14.0,
                 1.0,
                 key="input_tx_eirp",
-                help="Potencia en el conector RF, antes de la ganancia y p�rdidas de instalaci�n.",
+                help="Potencia en el conector RF, antes de la ganancia y pérdidas de instalación.",
             )
             gateway_gain = st.number_input(
-                "Ganancia m�xima de antena (dBi)",
+                "Ganancia máxima de antena (dBi)",
                 0.0,
                 16.0,
                 float(antenna_preset["gain_dbi"]),
                 0.5,
                 key="input_gateway_gain",
                 help=(
-                    "Ganancia m�xima en la direcci�n principal. Aumenta el alcance en boresight; "
+                    "Ganancia máxima en la dirección principal. Aumenta el alcance en boresight; "
                     "en antenas sectoriales no se aplica por igual en todas las direcciones."
                 ),
             )
             cable_loss = st.number_input(
-                "P�rdidas cable/conectores (dB)",
+                "Pérdidas cable/conectores (dB)",
                 0.0,
                 10.0,
                 2.0,
                 0.5,
                 key="input_cable_loss",
                 help=(
-                    "P�rdida entre la antena y el receptor del gateway. Reduce solamente el "
+                    "Pérdida entre la antena y el receptor del gateway. Reduce solamente el "
                     "uplink en este modelo. Use cable, conectores, protectores y splitters reales."
                 ),
             )
         with cov3:
             horizontal_beamwidth = st.number_input(
-                "Haz horizontal HPBW (�)",
+                "Haz horizontal HPBW (°)",
                 5.0,
                 360.0,
                 float(antenna_preset["horizontal_beamwidth_deg"]),
                 5.0,
                 key="input_horizontal_beamwidth",
                 help=(
-                    "Ancho angular horizontal del l�bulo principal medido a -3 dB. Un valor menor "
-                    "concentra cobertura y exige orientar m�s cuidadosamente cada gateway."
+                    "Ancho angular horizontal del lóbulo principal medido a -3 dB. Un valor menor "
+                    "concentra cobertura y exige orientar más cuidadosamente cada gateway."
                 ),
             )
             vertical_beamwidth = st.number_input(
-                "Haz vertical HPBW (�)",
+                "Haz vertical HPBW (°)",
                 5.0,
                 180.0,
                 float(antenna_preset["vertical_beamwidth_deg"]),
                 5.0,
                 key="input_vertical_beamwidth",
                 help=(
-                    "Ancho vertical del l�bulo principal a -3 dB. Junto con altura y downtilt "
-                    "determina si la energ�a pasa por encima o alcanza los dispositivos."
+                    "Ancho vertical del lóbulo principal a -3 dB. Junto con altura y downtilt "
+                    "determina si la energía pasa por encima o alcanza los dispositivos."
                 ),
             )
             max_antenna_attenuation = st.number_input(
-                "Atenuaci�n lateral/trasera m�x. (dB)",
+                "Atenuación lateral/trasera máx. (dB)",
                 0.0,
                 50.0,
                 float(antenna_preset["max_attenuation_db"]),
                 1.0,
                 key="input_max_antenna_attenuation",
                 help=(
-                    "L�mite de p�rdida fuera del l�bulo principal. Valores altos hacen menos "
-                    "�tiles los l�bulos laterales y traseros; no representa obst�culos."
+                    "Límite de pérdida fuera del lóbulo principal. Valores altos hacen menos "
+                    "útiles los lóbulos laterales y traseros; no representa obstáculos."
                 ),
             )
         with cov4:
@@ -988,24 +988,24 @@ def app_streamlit():
                 "Altura del gateway (m)", 2.0, 100.0, 20.0, 1.0,
                 key="input_gateway_height",
                 help=(
-                    "Altura de la antena del gateway sobre el terreno. Afecta el �ngulo vertical "
-                    "del enlace, pero el modelo no calcula difracci�n 3D por altura de contenedores."
+                    "Altura de la antena del gateway sobre el terreno. Afecta el ángulo vertical "
+                    "del enlace, pero el modelo no calcula difracción 3D por altura de contenedores."
                 ),
             )
             device_height = st.number_input(
                 "Altura del dispositivo (m)", 0.0, 20.0, 1.5, 0.5,
                 key="input_device_height",
-                help="Altura t�pica de la antena del dispositivo sobre el terreno.",
+                help="Altura típica de la antena del dispositivo sobre el terreno.",
             )
             downtilt = st.number_input(
-                "Downtilt hacia el suelo (�)",
+                "Downtilt hacia el suelo (°)",
                 -10.0,
                 45.0,
                 float(antenna_preset["downtilt_deg"]),
                 1.0,
                 key="input_downtilt",
                 help=(
-                    "Inclinaci�n vertical hacia el suelo. Ayuda a iluminar el patio desde antenas "
+                    "Inclinación vertical hacia el suelo. Ayuda a iluminar el patio desde antenas "
                     "altas; demasiado downtilt reduce el alcance hacia los extremos."
                 ),
             )
@@ -1031,17 +1031,17 @@ def app_streamlit():
                 0.0,
                 0.5,
                 key="input_device_antenna_gain",
-                help="Para el ZRSM comenzar con 0 dBi si no existe una medici�n mejor.",
+                help="Para el ZRSM comenzar con 0 dBi si no existe una medición mejor.",
             )
         with device_col2:
             device_installation_loss = st.number_input(
-                "P�rdida instalaci�n/puerta (dB)",
+                "Pérdida instalación/puerta (dB)",
                 0.0,
                 40.0,
                 6.0,
                 0.5,
                 key="input_device_installation_loss",
-                help="P�rdida efectiva por montaje sobre metal, orientaci�n y encapsulado.",
+                help="Pérdida efectiva por montaje sobre metal, orientación y encapsulado.",
             )
         with device_col3:
             gateway_tx_eirp = st.number_input(
@@ -1052,15 +1052,15 @@ def app_streamlit():
                 1.0,
                 key="input_gateway_tx_eirp",
                 help=(
-                    "Potencia radiada total del gateway durante ACK/downlink, despu�s de ganancia "
-                    "y p�rdidas. Afecta downlink, no la recepci�n uplink."
+                    "Potencia radiada total del gateway durante ACK/downlink, después de ganancia "
+                    "y pérdidas. Afecta downlink, no la recepción uplink."
                 ),
             )
         if float(tx_eirp) + float(device_antenna_gain) > EU863_MAX_EIRP_DBM:
             st.error(
                 f"EIRP uplink estimada {float(tx_eirp) + float(device_antenna_gain):.1f} dBm > "
                 f"{EU863_MAX_EIRP_DBM:.0f} dBm (valor predeterminado RP002 para EU863-870). "
-                "Ajuste potencia, ganancia o consulte el l�mite nacional de la subbanda."
+                "Ajuste potencia, ganancia o consulte el límite nacional de la subbanda."
             )
         if float(gateway_tx_eirp) > EU863_MAX_EIRP_DBM:
             st.error(
@@ -1075,7 +1075,7 @@ def app_streamlit():
                 -129.0,
                 1.0,
                 key="input_device_sensitivity",
-                help="Usar el valor de la ficha t�cnica para el DR del ACK/RX1 o RX2.",
+                help="Usar el valor de la ficha técnica para el DR del ACK/RX1 o RX2.",
             )
         validate_downlink = st.checkbox(
             "Exigir cobertura bidireccional para ACK/downlink",
@@ -1083,14 +1083,14 @@ def app_streamlit():
             key="input_validate_downlink",
             help=(
                 "Un punto solo cumple si tanto el uplink como el downlink superan sensibilidad "
-                "m�s margen. Desact�velo �nicamente para tr�fico no confirmado sin comandos."
+                "más margen. Desactívelo únicamente para tráfico no confirmado sin comandos."
             ),
         )
 
         with st.expander("Sensibilidad del gateway por SF (BW125)"):
             st.caption(
-                "Reemplace estos valores gen�ricos por la ficha t�cnica del gateway completo. "
-                "El SF m�ximo de dise�o usa el valor correspondiente de esta tabla."
+                "Reemplace estos valores genéricos por la ficha técnica del gateway completo. "
+                "El SF máximo de diseño usa el valor correspondiente de esta tabla."
             )
             default_sensitivities = {
                 "SF7": -123.0,
@@ -1113,8 +1113,8 @@ def app_streamlit():
                         key=f"input_sensitivity_{sf_label}",
                         help=(
                             f"Sensibilidad nominal del gateway para {sf_label} y BW125. Use la "
-                            "ficha t�cnica sin agregar aqu� margen, p�rdidas ni interferencia; "
-                            "la aplicaci�n los aplica por separado."
+                            "ficha técnica sin agregar aquí margen, pérdidas ni interferencia; "
+                            "la aplicación los aplica por separado."
                         ),
                     )
 
@@ -1128,10 +1128,10 @@ def app_streamlit():
                 1.0,
                 key="input_uplink_interference",
                 help=(
-                    "Eleva uniformemente el umbral de recepci�n del gateway y afecta solo uplink. "
+                    "Eleva uniformemente el umbral de recepción del gateway y afecta solo uplink. "
                     "Use noise rise derivado del noise scan: piso RF medido menos piso nominal. "
-                    "No lo repita en P�rdida adicional ni Margen de desvanecimiento. Como referencia "
-                    "inicial, 12 dB aproxima el P80 del punto ThingPark m�s limpio analizado."
+                    "No lo repita en Pérdida adicional ni Margen de desvanecimiento. Como referencia "
+                    "inicial, 12 dB aproxima el P80 del punto ThingPark más limpio analizado."
                 ),
             )
         with effective_sensitivity_col:
@@ -1141,7 +1141,7 @@ def app_streamlit():
             st.metric(
                 f"Sensibilidad efectiva {target_sf}",
                 f"{effective_target_sensitivity:.1f} dBm",
-                help="Sensibilidad nominal m�s la penalizaci�n de interferencia uplink.",
+                help="Sensibilidad nominal más la penalización de interferencia uplink.",
             )
 
         # Incorporar la interferencia directamente en la tabla de sensibilidad mantiene
@@ -1155,55 +1155,55 @@ def app_streamlit():
         rf1, rf2, rf3, rf4 = st.columns(4)
         with rf1:
             resolution_m = st.number_input(
-                "Resoluci�n de evaluaci�n (m)", 25.0, 1000.0, 100.0, 25.0,
+                "Resolución de evaluación (m)", 25.0, 1000.0, 100.0, 25.0,
                 key="input_resolution",
                 help=(
-                    "Separaci�n aproximada de los puntos donde se comprueba cobertura. Valores "
-                    "menores detectan huecos peque�os, pero aumentan mucho el tiempo de c�lculo. "
-                    "No modifica el alcance RF; solo la precisi�n espacial de la evaluaci�n."
+                    "Separación aproximada de los puntos donde se comprueba cobertura. Valores "
+                    "menores detectan huecos pequeños, pero aumentan mucho el tiempo de cálculo. "
+                    "No modifica el alcance RF; solo la precisión espacial de la evaluación."
                 ),
             )
             minimum_site_separation = st.number_input(
-                "Separaci�n m�nima entre sitios (m)",
+                "Separación mínima entre sitios (m)",
                 0.0,
                 5000.0,
                 100.0,
                 25.0,
                 key="input_minimum_site_separation",
                 help=(
-                    "Distancia m�nima entre gateways f�sicos. Evita sitios colocalizados y ayuda a "
+                    "Distancia mínima entre gateways físicos. Evita sitios colocalizados y ayuda a "
                     "diversidad espacial. Si es excesiva, puede impedir alcanzar la cobertura o "
                     "redundancia solicitada."
                 ),
             )
         with rf2:
             path_loss_exponent = st.number_input(
-                "Exponente de p�rdida",
+                "Exponente de pérdida",
                 1.5,
                 6.0,
                 float(environment["path_loss_exponent"]),
                 0.1,
                 key="input_path_loss_exponent",
                 help=(
-                    "Controla cu�nto aumenta la p�rdida con la distancia: 10�n�log10(d). No es una "
-                    "p�rdida fija; por eso peque�os cambios afectan especialmente los puntos lejanos. "
-                    "Cal�brelo con la pendiente de varias mediciones RSSI a distintas distancias, "
+                    "Controla cuánto aumenta la pérdida con la distancia: 10·n·log10(d). No es una "
+                    "pérdida fija; por eso pequeños cambios afectan especialmente los puntos lejanos. "
+                    "Calíbrelo con la pendiente de varias mediciones RSSI a distintas distancias, "
                     "no con el noise scan."
                 ),
             )
         with rf3:
             additional_loss = st.number_input(
-                "P�rdida adicional ambiente (dB)",
+                "Pérdida adicional ambiente (dB)",
                 0.0,
                 50.0,
                 float(environment["additional_loss_db"]),
                 1.0,
                 key="input_additional_loss",
                 help=(
-                    "Atenuaci�n fija del trayecto aplicada tanto a uplink como a downlink, por "
-                    "fen�menos no incluidos en distancia ni obst�culos expl�citos. Num�ricamente se "
-                    "suma al margen de desvanecimiento, pero representa p�rdida media, no variaci�n. "
-                    "No ingrese aqu� la interferencia RF del gateway."
+                    "Atenuación fija del trayecto aplicada tanto a uplink como a downlink, por "
+                    "fenómenos no incluidos en distancia ni obstáculos explícitos. Numéricamente se "
+                    "suma al margen de desvanecimiento, pero representa pérdida media, no variación. "
+                    "No ingrese aquí la interferencia RF del gateway."
                 ),
             )
         with rf4:
@@ -1216,8 +1216,8 @@ def app_streamlit():
                 key="input_fade_margin",
                 help=(
                     "Reserva fija exigida sobre el enlace para variaciones temporales, multipath, "
-                    "movimiento y errores del modelo. No representa la p�rdida media. Si el exponente "
-                    "o la p�rdida adicional ya fueron calibrados al peor caso, reduzca este margen "
+                    "movimiento y errores del modelo. No representa la pérdida media. Si el exponente "
+                    "o la pérdida adicional ya fueron calibrados al peor caso, reduzca este margen "
                     "para evitar contar dos veces la misma variabilidad."
                 ),
             )
@@ -1229,14 +1229,14 @@ def app_streamlit():
                 value=False,
                 key="input_analyze_path_loss_range",
                 help=(
-                    "Ejecuta dos optimizaciones adicionales cambiando �nicamente el exponente. "
-                    "Sirve para visualizar incertidumbre de propagaci�n; no agrega margen ni "
-                    "interferencia. Active para el informe final despu�s de ajustar el caso base."
+                    "Ejecuta dos optimizaciones adicionales cambiando únicamente el exponente. "
+                    "Sirve para visualizar incertidumbre de propagación; no agrega margen ni "
+                    "interferencia. Active para el informe final después de ajustar el caso base."
                 ),
             )
         with sensitivity_col2:
             path_loss_variation = st.number_input(
-                "Variaci�n del exponente (�)",
+                "Variación del exponente (±)",
                 0.0,
                 1.0,
                 0.3,
@@ -1244,28 +1244,28 @@ def app_streamlit():
                 key="input_path_loss_variation",
                 disabled=not analyze_path_loss_range,
                 help=(
-                    "Rango de incertidumbre de n. Con base 3,6 y �0,3 se eval�an 3,3 / 3,6 / 3,9. "
-                    "No se suma como dB: vuelve a calcular la p�rdida dependiente de distancia."
+                    "Rango de incertidumbre de n. Con base 3,6 y ±0,3 se evalúan 3,3 / 3,6 / 3,9. "
+                    "No se suma como dB: vuelve a calcular la pérdida dependiente de distancia."
                 ),
             )
 
-        with st.expander("C�mo se combinan los par�metros RF y evitar duplicaciones"):
+        with st.expander("Cómo se combinan los parámetros RF y evitar duplicaciones"):
             st.markdown(
                 """
 **El modelo separa dos partes:**
 
-1. **Se�al que llega:** distancia y exponente + p�rdida adicional + instalaci�n/puerta + obst�culos + patr�n de antena.
+1. **Señal que llega:** distancia y exponente + pérdida adicional + instalación/puerta + obstáculos + patrón de antena.
 2. **Umbral que debe superar:** sensibilidad nominal del gateway + interferencia uplink + margen de desvanecimiento.
 
-| Par�metro | Qu� representa | D�nde act�a | Riesgo de duplicaci�n |
+| Parámetro | Qué representa | Dónde actúa | Riesgo de duplicación |
 |---|---|---|---|
-| Exponente de p�rdida | Crecimiento de la atenuaci�n con distancia | UL y DL, m�s fuerte lejos | Con p�rdida adicional si ambos se ajustan usando el mismo error RSSI |
-| P�rdida adicional | Atenuaci�n media fija del trayecto | UL y DL, igual en toda distancia | Con margen si se calibr� usando mediciones de peor caso |
-| Margen de desvanecimiento | Reserva para variaciones e incertidumbre | UL y DL, fijo | Con par�metros ya calibrados al peor caso |
-| Interferencia RF uplink | Elevaci�n del piso de recepci�n del gateway | Solo UL, fijo y general | Con p�rdida adicional o sensibilidad editada manualmente |
+| Exponente de pérdida | Crecimiento de la atenuación con distancia | UL y DL, más fuerte lejos | Con pérdida adicional si ambos se ajustan usando el mismo error RSSI |
+| Pérdida adicional | Atenuación media fija del trayecto | UL y DL, igual en toda distancia | Con margen si se calibró usando mediciones de peor caso |
+| Margen de desvanecimiento | Reserva para variaciones e incertidumbre | UL y DL, fijo | Con parámetros ya calibrados al peor caso |
+| Interferencia RF uplink | Elevación del piso de recepción del gateway | Solo UL, fijo y general | Con pérdida adicional o sensibilidad editada manualmente |
 
-**Importante:** p�rdida adicional y margen tienen el mismo efecto num�rico por cada dB sobre el
-resultado final, pero se mantienen separados para distinguir p�rdida media de reserva. El exponente
+**Importante:** pérdida adicional y margen tienen el mismo efecto numérico por cada dB sobre el
+resultado final, pero se mantienen separados para distinguir pérdida media de reserva. El exponente
 no es equivalente: su efecto crece con la distancia. El noise scan ThingPark debe alimentar solo
 Interferencia RF uplink.
 """
@@ -1274,18 +1274,18 @@ Interferencia RF uplink.
         obstacle_col1, obstacle_col2 = st.columns(2)
         with obstacle_col1:
             obstacle_loss = st.number_input(
-                "P�rdida por bloque/fila atravesada (dB)",
+                "Pérdida por bloque/fila atravesada (dB)",
                 0.0,
                 40.0,
                 8.0,
                 0.5,
                 key="input_obstacle_loss",
                 disabled=obstacle_bytes is None,
-                help="Se aplica una vez por cada pol�gono de obst�culos cruzado por el enlace.",
+                help="Se aplica una vez por cada polígono de obstáculos cruzado por el enlace.",
             )
         with obstacle_col2:
             maximum_obstacle_loss = st.number_input(
-                "P�rdida m�xima acumulada por obst�culos (dB)",
+                "Pérdida máxima acumulada por obstáculos (dB)",
                 0.0,
                 80.0,
                 32.0,
@@ -1293,40 +1293,40 @@ Interferencia RF uplink.
                 key="input_maximum_obstacle_loss",
                 disabled=obstacle_bytes is None,
                 help=(
-                    "Tope a la suma de p�rdidas por todos los bloques atravesados. Evita que una "
-                    "ruta con muchos pol�gonos acumule una penalizaci�n irreal o duplicada."
+                    "Tope a la suma de pérdidas por todos los bloques atravesados. Evita que una "
+                    "ruta con muchos polígonos acumule una penalización irreal o duplicada."
                 ),
             )
 
         strategy_name = st.selectbox(
-            "Estrategia de distribuci�n espacial",
+            "Estrategia de distribución espacial",
             [
-                "Cobertura balanceada de per�metro y �rea",
-                "Cantidad m�nima de sitios",
+                "Cobertura balanceada de perímetro y área",
+                "Cantidad mínima de sitios",
             ],
             index=0,
             key="input_strategy",
             help=(
                 "La estrategia balanceada agrega muestras en todos los bordes, prioriza extremos "
-                "y favorece sitios separados. La estrategia m�nima concentra gateways cuando eso "
+                "y favorece sitios separados. La estrategia mínima concentra gateways cuando eso "
                 "reduce la cantidad total."
             ),
         )
-        if strategy_name == "Cobertura balanceada de per�metro y �rea":
+        if strategy_name == "Cobertura balanceada de perímetro y área":
             strategy_col1, strategy_col2 = st.columns(2)
             with strategy_col1:
                 edge_priority = st.slider(
-                    "Prioridad del per�metro",
+                    "Prioridad del perímetro",
                     1.0,
                     6.0,
                     3.0,
                     0.5,
                     key="input_edge_priority",
-                    help="Valores altos dan mayor importancia a extremos, entrantes y bordes del pol�gono.",
+                    help="Valores altos dan mayor importancia a extremos, entrantes y bordes del polígono.",
                 )
             with strategy_col2:
                 dispersion_weight = st.slider(
-                    "Preferencia por distribuci�n espacial",
+                    "Preferencia por distribución espacial",
                     0.0,
                     1.0,
                     0.30,
@@ -1425,37 +1425,37 @@ Interferencia RF uplink.
                             (scenario_name, float(scenario_exponent), scenario_plan)
                         )
                 m1, m2, m3, m4 = st.columns(4)
-                m1.metric("Superficie", f"{coverage_plan.area_m2 / 1_000_000:.2f} km�")
-                m2.metric("Radio m�ximo en boresight", f"{coverage_plan.radius_m:.0f} m")
+                m1.metric("Superficie", f"{coverage_plan.area_m2 / 1_000_000:.2f} km²")
+                m2.metric("Radio máximo en boresight", f"{coverage_plan.radius_m:.0f} m")
                 m3.metric("Gateways por cobertura", len(coverage_plan.selected_points))
                 m4.metric("Puntos con redundancia", f"{coverage_plan.coverage_fraction:.1%}")
                 st.caption(
                     f"Modelo: una antena {antenna_name} por gateway, ganancia {gateway_gain:.1f} dBi, "
-                    f"HPBW {horizontal_beamwidth:.0f}� � {vertical_beamwidth:.0f}� y downtilt {downtilt:.0f}�."
-                    f" Referencia isotr�pica 0 dBi: {coverage_plan.isotropic_radius_m:.0f} m."
-                    f" Verificaci�n: {len(coverage_plan.evaluation_points)} puntos, incluyendo "
-                    f"{coverage_plan.boundary_point_count} puntos espec�ficos de per�metro. "
+                    f"HPBW {horizontal_beamwidth:.0f}° × {vertical_beamwidth:.0f}° y downtilt {downtilt:.0f}°."
+                    f" Referencia isotrópica 0 dBi: {coverage_plan.isotropic_radius_m:.0f} m."
+                    f" Verificación: {len(coverage_plan.evaluation_points)} puntos, incluyendo "
+                    f"{coverage_plan.boundary_point_count} puntos específicos de perímetro. "
                     f"Paso interno efectivo: {coverage_plan.effective_resolution_m:.0f} m. "
                     f"Enlace exigido: {'uplink + downlink' if validate_downlink else 'solo uplink'}. "
-                    f"Redundancia: {'dentro del HPBW horizontal' if require_hpbw_redundancy else 'por link budget, incluidos l�bulos laterales'}."
+                    f"Redundancia: {'dentro del HPBW horizontal' if require_hpbw_redundancy else 'por link budget, incluidos lóbulos laterales'}."
                 )
                 if coverage_obstacles is not None:
                     st.caption(
-                        f"Obst�culos: {len(coverage_obstacles.polygons)} bloques, "
-                        f"{obstacle_loss:.1f} dB por cruce, m�ximo {maximum_obstacle_loss:.1f} dB."
+                        f"Obstáculos: {len(coverage_obstacles.polygons)} bloques, "
+                        f"{obstacle_loss:.1f} dB por cruce, máximo {maximum_obstacle_loss:.1f} dB."
                     )
 
                 for warning in coverage_plan.warnings:
                     st.warning(warning)
 
-                with st.expander("Comparar perfiles de antena en este pol�gono"):
+                with st.expander("Comparar perfiles de antena en este polígono"):
                     st.caption(
-                        "La comparaci�n mantiene ambiente, redundancia, EIRP, alturas y resoluci�n. "
+                        "La comparación mantiene ambiente, redundancia, EIRP, alturas y resolución. "
                         "Cada perfil usa su ganancia, HPBW y downtilt iniciales. Ejecuta tres "
                         "optimizaciones adicionales."
                     )
                     run_antenna_comparison = st.checkbox(
-                        "Calcular comparaci�n de antenas",
+                        "Calcular comparación de antenas",
                         value=False,
                         key="run_antenna_comparison",
                     )
@@ -1463,8 +1463,8 @@ Interferencia RF uplink.
                     comparison_names = (
                         (
                             "Omnidireccional",
-                            "Sectorial 60� � 35�",
-                            "Direccional 30� � 30�",
+                            "Sectorial 60° × 35°",
+                            "Direccional 30° × 30°",
                         )
                         if run_antenna_comparison
                         else ()
@@ -1524,9 +1524,9 @@ Interferencia RF uplink.
                             {
                                 "Antena": comparison_name,
                                 "Ganancia (dBi)": comparison_antenna.gain_dbi,
-                                "HPBW H � V": (
-                                    f"{comparison_antenna.horizontal_beamwidth_deg:.0f}� � "
-                                    f"{comparison_antenna.vertical_beamwidth_deg:.0f}�"
+                                "HPBW H × V": (
+                                    f"{comparison_antenna.horizontal_beamwidth_deg:.0f}° × "
+                                    f"{comparison_antenna.vertical_beamwidth_deg:.0f}°"
                                 ),
                                 "Radio boresight (m)": round(comparison_plan.radius_m),
                                 "Gateways cobertura": len(comparison_plan.selected_points),
@@ -1540,10 +1540,10 @@ Interferencia RF uplink.
                             hide_index=True,
                         )
                     else:
-                        st.info("Activa la comparaci�n solo cuando necesites evaluar alternativas.")
+                        st.info("Activa la comparación solo cuando necesites evaluar alternativas.")
 
                 use_coverage_distribution = st.checkbox(
-                    "Usar la distribuci�n SF derivada de la cobertura en el c�lculo de capacidad",
+                    "Usar la distribución SF derivada de la cobertura en el cálculo de capacidad",
                     value=True,
                     key="input_use_coverage_distribution",
                 )
@@ -1551,7 +1551,7 @@ Interferencia RF uplink.
                     distribucion = coverage_plan.sf_distribution
                     st.dataframe(
                         pd.DataFrame(
-                            [{"SF": sf, "Distribuci�n RF": distribucion[sf]} for sf in SF_ORDER]
+                            [{"SF": sf, "Distribución RF": distribucion[sf]} for sf in SF_ORDER]
                         ),
                         use_container_width=True,
                         hide_index=True,
@@ -1559,7 +1559,7 @@ Interferencia RF uplink.
             except Exception as coverage_exc:
                 st.error(f"No fue posible procesar la cobertura RF: {coverage_exc}")
 
-    with st.expander("?? Tabla de mapeo DR EU863-870 usada por el modelo"):
+    with st.expander("📋 Tabla de mapeo DR EU863-870 usada por el modelo"):
         tabla_dr = pd.DataFrame(
             {
                 "SF uplink (DR)": ["SF12 (DR0)", "SF11 (DR1)", "SF10 (DR2)", "SF9 (DR3)", "SF8 (DR4)", "SF7 (DR5)"],
@@ -1595,7 +1595,7 @@ Interferencia RF uplink.
         df, resumen, advertencias = run_capacity_estimate(distribucion)
 
         if advertencias:
-            st.subheader("?? Advertencias")
+            st.subheader("⚠️ Advertencias")
             for adv in advertencias:
                 st.warning(adv)
 
@@ -1608,8 +1608,8 @@ Interferencia RF uplink.
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Gateways finales recomendados", gateways_finales)
         c2.metric("Gateways por capacidad", gateways_capacidad)
-        c3.metric("Gateways por cobertura", gateways_cobertura if coverage_plan else "sin pol�gono")
-        c4.metric("Condici�n dominante", "cobertura" if gateways_cobertura > gateways_capacidad else resumen["cuello_botella"])
+        c3.metric("Gateways por cobertura", gateways_cobertura if coverage_plan else "sin polígono")
+        c4.metric("Condición dominante", "cobertura" if gateways_cobertura > gateways_capacidad else resumen["cuello_botella"])
 
         if coverage_sensitivity_plans:
             for scenario_name, scenario_exponent, scenario_plan in coverage_sensitivity_plans:
@@ -1649,9 +1649,9 @@ Interferencia RF uplink.
                 if row["Escenario"] == "Base"
             )
             for row in path_loss_sensitivity_rows:
-                row["Variaci�n vs base"] = row["Gateways finales"] - base_final
+                row["Variación vs base"] = row["Gateways finales"] - base_final
 
-            st.subheader("Rango por incertidumbre del exponente de p�rdida")
+            st.subheader("Rango por incertidumbre del exponente de pérdida")
             display_sensitivity_rows = []
             for row in path_loss_sensitivity_rows:
                 display_row = dict(row)
@@ -1659,7 +1659,7 @@ Interferencia RF uplink.
                     display_row["Gateways finales"] = (
                         f"{row['Gateways finales']} usados (incompleto)"
                     )
-                    display_row["Variaci�n vs base"] = "-"
+                    display_row["Variación vs base"] = "—"
                 display_sensitivity_rows.append(display_row)
             st.dataframe(
                 pd.DataFrame(display_sensitivity_rows),
@@ -1688,7 +1688,7 @@ Interferencia RF uplink.
                     else "no resuelto"
                 )
                 st.info(
-                    f"Rango de dise�os cerrados: {resolved_minimum}-{resolved_maximum} gateways; "
+                    f"Rango de diseños cerrados: {resolved_minimum}–{resolved_maximum} gateways; "
                     f"valor base: {base_text}. Solo se incluyen escenarios que alcanzan toda "
                     "la redundancia exigida."
                 )
@@ -1699,16 +1699,16 @@ Interferencia RF uplink.
                     for row in incomplete_scenarios
                 )
                 st.warning(
-                    "Escenario sin soluci�n completa - "
+                    "Escenario sin solución completa — "
                     + incomplete_description
-                    + ". No se incluye como l�mite superior del rango. Revise separaci�n m�nima, "
-                    "resoluci�n, HPBW o ubicaciones permitidas antes de adoptar una cantidad."
+                    + ". No se incluye como límite superior del rango. Revise separación mínima, "
+                    "resolución, HPBW o ubicaciones permitidas antes de adoptar una cantidad."
                 )
 
         c5, c6, c7, c8 = st.columns(4)
         c5.metric("Gateways por uplink (cuello uplink)", resumen["gateways_por_uplink"])
-        c6.metric("Gateways por ACK airtime", resumen["gateways_por_airtime_ack"], help="No se suma con bloqueo RX; se usa el m�ximo.")
-        c7.metric("Gateways por ACK blocking", resumen["gateways_por_blocking"], help="No se suma con airtime ACK; se usa el m�ximo.")
+        c6.metric("Gateways por ACK airtime", resumen["gateways_por_airtime_ack"], help="No se suma con bloqueo RX; se usa el máximo.")
+        c7.metric("Gateways por ACK blocking", resumen["gateways_por_blocking"], help="No se suma con airtime ACK; se usa el máximo.")
         c8.metric("Airtime DL disponible (s/h)", resumen["airtime_dl_disponible_s_hora"])
 
         st.dataframe(df, use_container_width=True)
@@ -1724,9 +1724,9 @@ Interferencia RF uplink.
             if len(final_sites) < gateways_finales:
                 st.warning(
                     f"El modelo requiere {gateways_finales} gateways, pero solo pudo ubicar "
-                    f"{len(final_sites)} sitios distintos respetando una separaci�n m�nima de "
-                    f"{minimum_site_separation:.0f} m. Reduzca la separaci�n, aumente la "
-                    "resoluci�n espacial de candidatos o habilite ubicaciones adicionales."
+                    f"{len(final_sites)} sitios distintos respetando una separación mínima de "
+                    f"{minimum_site_separation:.0f} m. Reduzca la separación, aumente la "
+                    "resolución espacial de candidatos o habilite ubicaciones adicionales."
                 )
             lon_lat_sites = points_to_lon_lat(final_sites, coverage_geometry.projection)
             final_link_analysis = deployment_link_analysis(
@@ -1794,20 +1794,20 @@ Interferencia RF uplink.
             verification_col4.metric(
                 "RF incl. laterales",
                 f"{final_radio_coverage_fraction:.1%}",
-                help="Cobertura con link budget suficiente aunque alg�n enlace quede fuera del HPBW principal.",
+                help="Cobertura con link budget suficiente aunque algún enlace quede fuera del HPBW principal.",
             )
             verification_col5.metric(
-                "Margen m�nimo vs dise�o",
+                "Margen mínimo vs diseño",
                 f"{minimum_surplus:.1f} dB" if math.isfinite(minimum_surplus) else "sin enlace",
-                help="Margen del gateway que completa la redundancia, despu�s de descontar el margen de dise�o.",
+                help="Margen del gateway que completa la redundancia, después de descontar el margen de diseño.",
             )
             verification_col6.metric(
-                "Margen P10 vs dise�o",
+                "Margen P10 vs diseño",
                 f"{percentile_10_surplus:.1f} dB" if math.isfinite(percentile_10_surplus) else "sin enlace",
             )
             st.caption(
                 f"Desglose de la malla interna: {covered_evaluation_points} puntos cumplen "
-                f"{coverage_plan.redundancy}�; {partially_covered_evaluation_points} tienen "
+                f"{coverage_plan.redundancy}×; {partially_covered_evaluation_points} tienen "
                 f"cobertura parcial y {uncovered_evaluation_points} no tienen cobertura robusta."
             )
             finite_rank_links = [
@@ -1827,12 +1827,12 @@ Interferencia RF uplink.
                 )
             if final_coverage_fraction >= 0.999:
                 st.success(
-                    "Todos los puntos de evaluaci�n del pol�gono cumplen la redundancia requerida."
+                    "Todos los puntos de evaluación del polígono cumplen la redundancia requerida."
                 )
             else:
                 st.error(
-                    f"Hay {len(final_coverage_counts) - covered_evaluation_points} puntos de evaluaci�n "
-                    "que todav�a no cumplen la redundancia robusta. Las zonas dependientes de l�bulos "
+                    f"Hay {len(final_coverage_counts) - covered_evaluation_points} puntos de evaluación "
+                    "que todavía no cumplen la redundancia robusta. Las zonas dependientes de lóbulos "
                     "laterales se muestran en amarillo y las que no tienen redundancia RF, en rojo."
                 )
             sites_df = pd.DataFrame(
@@ -1855,12 +1855,12 @@ Interferencia RF uplink.
                 display_col1, display_col2 = st.columns(2)
                 with display_col1:
                     show_coverage_points = st.checkbox(
-                        "Mostrar verificaci�n de cobertura por puntos",
+                        "Mostrar verificación de cobertura por puntos",
                         value=True,
                     )
                 with display_col2:
                     show_isotropic_reference = st.checkbox(
-                        "Mostrar referencia isotr�pica 0 dBi",
+                        "Mostrar referencia isotrópica 0 dBi",
                         value=True,
                         disabled=coverage_plan.antenna_config.is_omnidirectional,
                     )
@@ -2047,7 +2047,7 @@ Interferencia RF uplink.
                 ax_cov.set_xlim(min_x - map_padding, max_x + map_padding)
                 ax_cov.set_ylim(min_y - map_padding, max_y + map_padding)
                 ax_cov.set_title(
-                    "Huellas nominales y verificaci�n de cobertura "
+                    "Huellas nominales y verificación de cobertura "
                     f"({final_coverage_fraction:.1%} con redundancia {coverage_plan.redundancy})"
                 )
                 ax_cov.set_xlabel("Este local (m)")
@@ -2076,7 +2076,7 @@ Interferencia RF uplink.
                                 [0], [0], marker=".", color="tab:green", linestyle="none",
                                 markersize=8,
                                 label=(
-                                    f"Cobertura robusta {coverage_plan.redundancy}� HPBW"
+                                    f"Cobertura robusta {coverage_plan.redundancy}× HPBW"
                                     if coverage_plan.require_hpbw_redundancy
                                     else "Cumple redundancia RF"
                                 ),
@@ -2108,7 +2108,7 @@ Interferencia RF uplink.
                     legend_handles.append(
                         Line2D(
                             [0], [0], color="tab:purple", linestyle="--",
-                            linewidth=1, label="Referencia isotr�pica 0 dBi",
+                            linewidth=1, label="Referencia isotrópica 0 dBi",
                         )
                     )
                 if coverage_plan.obstacles is not None:
@@ -2143,16 +2143,16 @@ Interferencia RF uplink.
                 st.image(coverage_map_png, use_container_width=True)
                 plt.close(fig_cov)
                 st.caption(
-                    "La figura azul representa la huella nominal al HPBW y alcance m�ximo en boresight. "
-                    f"Verde significa {coverage_plan.redundancy} o m�s gateways dentro del HPBW; "
+                    "La figura azul representa la huella nominal al HPBW y alcance máximo en boresight. "
+                    f"Verde significa {coverage_plan.redundancy} o más gateways dentro del HPBW; "
                     + (
                         "naranjo significa exactamente un gateway y rojo ninguno. "
                         if coverage_plan.redundancy == 2
                         else "naranjo significa cobertura parcial y rojo ninguno. "
                     )
                     + "El aro amarillo indica "
-                    "que el link budget solo se completa usando se�al fuera del haz principal. "
-                    "La leyenda se muestra fuera del �rea evaluada."
+                    "que el link budget solo se completa usando señal fuera del haz principal. "
+                    "La leyenda se muestra fuera del área evaluada."
                 )
 
             sites_geojson = gateway_sites_geojson(
@@ -2177,7 +2177,7 @@ Interferencia RF uplink.
         if plt is not None:
             df_plot = df[df["SF UL"].str.startswith("SF")].copy()
             fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-            fig.suptitle("EU863-870 - An�lisis por Spreading Factor", fontsize=13)
+            fig.suptitle("EU863-870 - Análisis por Spreading Factor", fontsize=13)
 
             axes[0].bar(df_plot["SF UL"], df_plot["Carga uplink"])
             axes[0].set_title("Carga uplink")
@@ -2220,14 +2220,14 @@ Interferencia RF uplink.
             "Perfil operativo": perfil_operativo,
             "Nodos totales": int(nodos),
             "Mensajes por nodo por hora": float(mensajes_hora),
-            "Payload aplicaci�n uplink (bytes)": int(payload_ul),
-            "Payload f�sico uplink (bytes)": resumen["payload_fisico_uplink_bytes"],
+            "Payload aplicación uplink (bytes)": int(payload_ul),
+            "Payload físico uplink (bytes)": resumen["payload_fisico_uplink_bytes"],
             "Canales uplink por gateway": int(canales_ul),
             "Eficiencia ALOHA uplink": float(eficiencia_aloha),
             "ADR": "Habilitado" if adr_enabled else "Deshabilitado",
-            "Distribuci�n SF": ", ".join(f"{sf}: {value:.1%}" for sf, value in distribucion.items()),
+            "Distribución SF": ", ".join(f"{sf}: {value:.1%}" for sf, value in distribucion.items()),
             "Uplinks confirmados": f"{confirmed_ratio:.1%}",
-            "Payload aplicaci�n ACK (bytes)": int(ack_payload),
+            "Payload aplicación ACK (bytes)": int(ack_payload),
             "ACK en RX2": f"{rx2_fallback:.1%}",
             "Factor retransmisiones": float(retransmission_factor),
             "Factor de seguridad": float(factor_seguridad),
@@ -2241,36 +2241,36 @@ Interferencia RF uplink.
                 "Criterio de redundancia": (
                     "Dentro del HPBW horizontal"
                     if require_hpbw_redundancy
-                    else "Link budget incluyendo l�bulos laterales"
+                    else "Link budget incluyendo lóbulos laterales"
                 ),
-                "Separaci�n m�nima entre sitios": f"{minimum_site_separation:.0f} m",
+                "Separación mínima entre sitios": f"{minimum_site_separation:.0f} m",
                 "Estrategia espacial": strategy_name,
-                "Prioridad del per�metro": float(edge_priority),
-                "Preferencia de dispersi�n": float(dispersion_weight),
-                "Puntos de evaluaci�n del per�metro": coverage_plan.boundary_point_count,
+                "Prioridad del perímetro": float(edge_priority),
+                "Preferencia de dispersión": float(dispersion_weight),
+                "Puntos de evaluación del perímetro": coverage_plan.boundary_point_count,
                 "Redundancia lograda": f"{coverage_plan.coverage_fraction:.1%}",
-                "SF m�ximo de dise�o": target_sf,
+                "SF máximo de diseño": target_sf,
                 "Sensibilidad gateway objetivo": f"{float(sf_sensitivities[target_sf]):.1f} dBm",
                 "Interferencia RF uplink general": f"{uplink_interference:.1f} dB",
                 "Sensibilidad gateway efectiva": f"{effective_target_sensitivity:.1f} dBm",
                 "Enlace exigido": "Uplink + downlink" if validate_downlink else "Solo uplink",
                 "Potencia TX dispositivo": f"{tx_eirp:.1f} dBm",
                 "Ganancia antena dispositivo": f"{device_antenna_gain:.1f} dBi",
-                "P�rdida instalaci�n/puerta": f"{device_installation_loss:.1f} dB",
+                "Pérdida instalación/puerta": f"{device_installation_loss:.1f} dB",
                 "EIRP downlink gateway": f"{gateway_tx_eirp:.1f} dBm",
                 "Sensibilidad RX dispositivo": f"{device_sensitivity:.1f} dBm",
-                "Radio m�ximo en boresight": f"{coverage_plan.radius_m:.0f} m",
-                "Radio isotr�pico de referencia (0 dBi)": f"{coverage_plan.isotropic_radius_m:.0f} m",
+                "Radio máximo en boresight": f"{coverage_plan.radius_m:.0f} m",
+                "Radio isotrópico de referencia (0 dBi)": f"{coverage_plan.isotropic_radius_m:.0f} m",
                 "Cobertura final verificada": f"{final_coverage_fraction:.1%}",
-                "Cobertura RF incluyendo l�bulos laterales": f"{final_radio_coverage_fraction:.1%}",
+                "Cobertura RF incluyendo lóbulos laterales": f"{final_radio_coverage_fraction:.1%}",
                 "Tipo de antena": antenna_name,
                 "Ganancia": f"{gateway_gain:.1f} dBi",
-                "HPBW horizontal / vertical": f"{horizontal_beamwidth:.0f}� / {vertical_beamwidth:.0f}�",
-                "Downtilt": f"{downtilt:.1f}�",
+                "HPBW horizontal / vertical": f"{horizontal_beamwidth:.0f}° / {vertical_beamwidth:.0f}°",
+                "Downtilt": f"{downtilt:.1f}°",
                 "Altura gateway / dispositivo": f"{gateway_height:.1f} m / {device_height:.1f} m",
-                "P�rdida adicional ambiente": f"{additional_loss:.1f} dB",
-                "Variaci�n evaluada del exponente": (
-                    f"�{path_loss_variation:.1f}"
+                "Pérdida adicional ambiente": f"{additional_loss:.1f} dB",
+                "Variación evaluada del exponente": (
+                    f"±{path_loss_variation:.1f}"
                     if analyze_path_loss_range
                     else "No evaluada"
                 ),
@@ -2284,17 +2284,17 @@ Interferencia RF uplink.
                     else "No calculado"
                 ),
                 "Margen de desvanecimiento": f"{fade_margin:.1f} dB",
-                "Margen m�nimo vs dise�o": (
+                "Margen mínimo vs diseño": (
                     f"{minimum_surplus:.1f} dB"
                     if math.isfinite(minimum_surplus)
                     else "Sin enlace redundante"
                 ),
-                "Margen P10 vs dise�o": (
+                "Margen P10 vs diseño": (
                     f"{percentile_10_surplus:.1f} dB"
                     if math.isfinite(percentile_10_surplus)
                     else "Sin enlace redundante"
                 ),
-                "Obst�culos": (
+                "Obstáculos": (
                     f"{len(coverage_plan.obstacles.polygons)} bloques, {obstacle_loss:.1f} dB/cruce"
                     if coverage_plan.obstacles is not None
                     else "No cargados"
@@ -2303,7 +2303,7 @@ Interferencia RF uplink.
 
         current_snapshot = {
             "snapshot_version": 6,
-            "name": "Estimaci�n actual",
+            "name": "Estimación actual",
             "saved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "input_state": capture_estimation_input_state(st.session_state),
             "polygon": (
@@ -2326,7 +2326,7 @@ Interferencia RF uplink.
             "summary": {
                 "gateways_finales": gateways_finales,
                 "gateways_por_capacidad": gateways_capacidad,
-                "gateways_por_cobertura": gateways_cobertura if coverage_plan else "Sin pol�gono",
+                "gateways_por_cobertura": gateways_cobertura if coverage_plan else "Sin polígono",
                 "condicion_dominante": "cobertura" if gateways_cobertura > gateways_capacidad else resumen["cuello_botella"],
                 "gateways_por_uplink": resumen["gateways_por_uplink"],
                 "gateways_por_airtime_ack": resumen["gateways_por_airtime_ack"],
@@ -2346,17 +2346,17 @@ Interferencia RF uplink.
         st.divider()
         st.subheader("Guardar y compartir estimaciones")
         st.caption(
-            "Los escenarios se guardan durante esta sesi�n. Al seleccionar uno se restauran sus "
+            "Los escenarios se guardan durante esta sesión. Al seleccionar uno se restauran sus "
             "controles y se recalcula. Descarga la cartera JSON para conservarlos y volver a "
             "importarlos posteriormente."
         )
         save_col, pdf_col = st.columns([2, 1])
         with save_col:
             scenario_name = st.text_input(
-                "Nombre de esta estimaci�n",
-                placeholder="Ej.: Terminal norte - sectoriales 60� - alternativa A",
+                "Nombre de esta estimación",
+                placeholder="Ej.: Terminal norte - sectoriales 60° - alternativa A",
             )
-            if st.button("Guardar estimaci�n", type="primary", use_container_width=True):
+            if st.button("Guardar estimación", type="primary", use_container_width=True):
                 clean_name = scenario_name.strip()
                 if not clean_name:
                     st.warning("Ingresa un nombre antes de guardar.")
@@ -2365,9 +2365,9 @@ Interferencia RF uplink.
                     saved_snapshot["name"] = clean_name
                     saved_snapshot["saved_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
                     st.session_state.saved_estimations[clean_name] = saved_snapshot
-                    st.success(f"Estimaci�n '{clean_name}' guardada.")
+                    st.success(f"Estimación '{clean_name}' guardada.")
         with pdf_col:
-            current_report_name = scenario_name.strip() or "Estimaci�n actual"
+            current_report_name = scenario_name.strip() or "Estimación actual"
             report_snapshot = dict(current_snapshot)
             report_snapshot["name"] = current_report_name
             st.download_button(
@@ -2405,16 +2405,16 @@ Interferencia RF uplink.
                 if snapshot.get("input_state"):
                     st.session_state["_refresh_saved_estimation_name"] = name
                     st.session_state["_loaded_estimation_notice"] = (
-                        f"Estimaci�n '{name}' cargada y recalculada con sus par�metros guardados."
+                        f"Estimación '{name}' cargada y recalculada con sus parámetros guardados."
                     )
                 else:
                     st.session_state["_loaded_estimation_notice"] = (
-                        f"Estimaci�n antigua '{name}' cargada parcialmente. Gu�rdala nuevamente "
-                        "para conservar todos los controles y el pol�gono."
+                        f"Estimación antigua '{name}' cargada parcialmente. Guárdala nuevamente "
+                        "para conservar todos los controles y el polígono."
                     )
 
             selected_name = st.selectbox(
-                "Seleccionar estimaci�n",
+                "Seleccionar estimación",
                 saved_names,
                 key="saved_estimation_selector",
                 on_change=load_selected_estimation,
@@ -2460,7 +2460,7 @@ Interferencia RF uplink.
             with saved_pdf_col:
                 saved_figures = selected_snapshot.get("figures") or {}
                 if not any(saved_figures.values()):
-                    st.caption("C�rgala antes de exportar para incorporar sus mapas y gr�ficos.")
+                    st.caption("Cárgala antes de exportar para incorporar sus mapas y gráficos.")
                 st.download_button(
                     "Descargar PDF guardado",
                     build_pdf_report(selected_snapshot),
@@ -2507,17 +2507,17 @@ Interferencia RF uplink.
                 except Exception as import_exc:
                     st.error(f"No fue posible importar la cartera: {import_exc}")
 
-        with st.expander("?? Interpretaci�n"):
+        with st.expander("📖 Interpretación"):
             st.markdown(
                 f"""
 **ADR OFF:** se usa 100% de nodos en el DR/SF fijo seleccionado.
 
-**ADR ON:** se usan perfiles de distribuci�n SF porque ADR puede mover nodos entre data rates.
+**ADR ON:** se usan perfiles de distribución SF porque ADR puede mover nodos entre data rates.
 
-**Resultado final:** se toma el m�ximo entre capacidad, cobertura geogr�fica y redundancia.
+**Resultado final:** se toma el máximo entre capacidad, cobertura geográfica y redundancia.
 
-- Payload f�sico uplink modelado: **{resumen['payload_fisico_uplink_bytes']} bytes**
-- Payload f�sico ACK modelado: **{resumen['payload_fisico_ack_bytes']} bytes**
+- Payload físico uplink modelado: **{resumen['payload_fisico_uplink_bytes']} bytes**
+- Payload físico ACK modelado: **{resumen['payload_fisico_ack_bytes']} bytes**
 - Airtime ACK consumido: **{resumen['airtime_ack_total_s_hora']} s/hora**
 - Airtime ACK disponible: **{resumen['airtime_dl_disponible_s_hora']} s/hora**
 - Bloqueo RX total equivalente: **{resumen['blocking_total']}**
@@ -2526,13 +2526,13 @@ Interferencia RF uplink.
             )
 
     except Exception as exc:
-        st.error(f"Error en la estimaci�n: {exc}")
+        st.error(f"Error en la estimación: {exc}")
         raise
 
 
 if __name__ == "__main__":
     if st is None:
-        print("Streamlit no est� instalado.")
+        print("Streamlit no está instalado.")
         print("Instalar: pip install streamlit pandas matplotlib openpyxl")
         print("Ejecutar: streamlit run gateway_estimation_eu868.py")
     else:
